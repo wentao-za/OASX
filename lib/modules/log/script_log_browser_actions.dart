@@ -3,6 +3,13 @@ part of 'script_log_browser_controller.dart';
 extension ScriptLogBrowserActionsX on ScriptLogBrowserController {
   /// Initializes or restores the info log session.
   void activate() {
+    if (activeTab.value == ScriptLogBrowserTab.screenshot) {
+      // 截图栏不跑实时流、不轮询错误列表，只拉当前实例的截图列表
+      unawaited(stopStream());
+      stopErrorListAutoRefresh();
+      unawaited(loadScreenshotList());
+      return;
+    }
     if (activeTab.value == ScriptLogBrowserTab.error) {
       unawaited(stopStream());
       startErrorListAutoRefresh();
@@ -105,6 +112,9 @@ extension ScriptLogBrowserActionsX on ScriptLogBrowserController {
 
   /// Clears the current visible page.
   void clearCurrentView() {
+    if (activeTab.value == ScriptLogBrowserTab.screenshot) {
+      return;
+    }
     if (activeTab.value == ScriptLogBrowserTab.error) {
       clearSelectedError();
       return;
@@ -139,6 +149,9 @@ extension ScriptLogBrowserActionsX on ScriptLogBrowserController {
 
   /// Copies the current visible log payload.
   void copyCurrentView() {
+    if (activeTab.value == ScriptLogBrowserTab.screenshot) {
+      return;
+    }
     if (activeTab.value == ScriptLogBrowserTab.error) {
       copySelectedErrorLog();
       return;

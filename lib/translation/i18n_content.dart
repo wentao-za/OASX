@@ -45,6 +45,15 @@ class I18n {
   killServerFailureMsg =
       'Please check if the OAS service is turned off and then manually log out',
   findOasNewVersion = 'Find OAS new version';
+  static const String ocrModel = 'OCR model',
+      ocrModelStandard = 'Standard',
+      ocrModelLightweight = 'Lightweight',
+      ocrModelHelp =
+          'Applies to the whole machine and every account. Lightweight uses '
+          'less CPU and memory, with slightly lower accuracy on dense text.',
+      ocrModelRestartHint = 'Restart OAS backend to apply',
+      ocrModelUpdated = 'Saved, restart OAS backend to apply',
+      ocrModelUpdateFailed = 'Failed to save OCR model';
   static const String oasLatestVersion = 'OAS latest version',
       currentBranch = 'Current branch',
       detailedSubmissionHistory = 'Detailed submission history';
@@ -260,7 +269,17 @@ class I18n {
       homeLogEmptyFiltered = 'home_log_empty_filtered';
   static const String homeLogInfoTab = 'home_log_info_tab',
       homeLogErrorTab = 'home_log_error_tab',
+      homeLogScreenshotTab = 'home_log_screenshot_tab',
       homeLogNoErrors = 'home_log_no_errors';
+  static const String screenshot = 'screenshot',
+      screenshotUnavailable = 'screenshot_unavailable',
+      screenshotSaved = 'screenshot_saved',
+      homeScreenshotLoadFailed = 'home_screenshot_load_failed',
+      homeScreenshotCleanup = 'home_screenshot_cleanup',
+      homeScreenshotCleanupTitle = 'home_screenshot_cleanup_title',
+      homeScreenshotCleanupKeepDays = 'home_screenshot_cleanup_keep_days',
+      homeScreenshotCleanupDone = 'home_screenshot_cleanup_done',
+      homeScreenshotCleanupHint = 'home_screenshot_cleanup_hint';
   static const String homeLogImages = 'home_log_images',
       homeLogSelectError = 'home_log_select_error',
       homeLogDownloadImage = 'home_log_download_image',

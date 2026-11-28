@@ -35,6 +35,13 @@ extension ScriptServiceWsX on ScriptService {
       scriptModelMap[name]!.update(state: ScriptState.getState(data['state']));
       return;
     }
+    if (data.containsKey('screenshot_allowed')) {
+      scriptModelMap[name]!.update(
+        screenshotAllowed: data['screenshot_allowed'] == true,
+        screenshotReason: (data['screenshot_reason'] ?? '').toString(),
+      );
+      return;
+    }
     if (!data.containsKey('schedule')) {
       return;
     }

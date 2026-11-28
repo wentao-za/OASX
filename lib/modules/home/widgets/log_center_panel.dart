@@ -6,6 +6,7 @@ import 'package:oasx/modules/log/log_browser_models.dart';
 import 'package:oasx/modules/log/models/error_report.dart';
 import 'action_path_card.dart';
 import 'package:oasx/modules/log/script_log_browser_controller.dart';
+import 'package:oasx/modules/log/screenshot_tab_request.dart';
 import 'package:oasx/service/task_name_service.dart';
 import 'package:oasx/translation/i18n_content.dart';
 
@@ -15,6 +16,8 @@ part 'log_center_error_detail_view.dart';
 part 'log_center_error_image_card.dart';
 part 'log_center_error_image_viewer.dart';
 part 'log_center_info_view.dart';
+part 'log_center_screenshot_view.dart';
+part 'log_center_screenshot_card.dart';
 part 'log_center_log_text.dart';
 part 'log_center_log_text_span_builder.dart';
 part 'log_center_toolbar.dart';
@@ -49,8 +52,10 @@ class _LogCenterPanelState extends State<LogCenterPanel> {
   ScrollController? _scrollController;
   ScrollController? _horizontalScrollController;
   ScrollController? _errorListScrollController;
+  ScrollController? _screenshotScrollController;
   ScrollController? _errorDetailScrollController;
   ScrollController? _errorDetailHorizontalScrollController;
+  Worker? _screenshotTabWorker;
   bool _suppressScrollHandling = false;
   int _bottomScrollToken = 0;
   int _scrollSuppressionToken = 0;
@@ -60,8 +65,26 @@ class _LogCenterPanelState extends State<LogCenterPanel> {
     super.initState();
     _horizontalScrollController = ScrollController();
     _errorListScrollController = ScrollController();
+    _screenshotScrollController = ScrollController();
     _errorDetailScrollController = ScrollController();
     _errorDetailHorizontalScrollController = ScrollController();
+    _screenshotTabWorker = ever(
+      ScreenshotTabRequest.instance.scriptName,
+      (String? name) {
+        if (name == null || name != widget.scriptName) {
+          return;
+        }
+        final controller = _controller;
+        if (controller == null) {
+          // 面板尚未绑定控制器时保留请求，由 _applyPendingScreenshotTab 消费
+          return;
+        }
+        if (!ScreenshotTabRequest.instance.consume(widget.scriptName)) {
+          return;
+        }
+        controller.selectTab(ScriptLogBrowserTab.screenshot);
+      },
+    );
     _bindController(widget.scriptName);
   }
 
@@ -89,8 +112,10 @@ class _LogCenterPanelState extends State<LogCenterPanel> {
     _scrollController?.dispose();
     _horizontalScrollController?.dispose();
     _errorListScrollController?.dispose();
+    _screenshotScrollController?.dispose();
     _errorDetailScrollController?.dispose();
     _errorDetailHorizontalScrollController?.dispose();
+    _screenshotTabWorker?.dispose();
     super.dispose();
   }
 
@@ -151,47 +176,37 @@ class _LogCenterPanelState extends State<LogCenterPanel> {
               onToggleLineWrap: () => _handleLogCenterLineWrapToggle(this),
             ),
             const SizedBox(height: 12),
-            Expanded(
-              child: Obx(
-                () => controller.activeTab.value == ScriptLogBrowserTab.info
-                    ? LogCenterInfoView(
-                        controller: controller,
-                        scrollController: _scrollController!,
-                        horizontalScrollController:
-                            _horizontalScrollController!,
-                        onScrollNotification: _handleScrollNotification,
-                      )
-                    : LogCenterErrorView(
-                        controller: controller,
-                        listScrollController: _errorListScrollController!,
-                        detailScrollController: _errorDetailScrollController!,
-                        detailHorizontalScrollController:
-                            _errorDetailHorizontalScrollController!,
-                      ),
-              ),
-            ),
+            Expanded(child: _logContents(controller)),
           ],
         ),
       ),
     );
   }
 
-  Widget _logContents(ScriptLogBrowserController controller) => Obx(
-    () => controller.activeTab.value == ScriptLogBrowserTab.info
-        ? LogCenterInfoView(
-            controller: controller,
-            scrollController: _scrollController!,
-            horizontalScrollController: _horizontalScrollController!,
-            onScrollNotification: _handleScrollNotification,
-          )
-        : LogCenterErrorView(
-            controller: controller,
-            listScrollController: _errorListScrollController!,
-            detailScrollController: _errorDetailScrollController!,
-            detailHorizontalScrollController:
-                _errorDetailHorizontalScrollController!,
-          ),
-  );
+  Widget _logContents(ScriptLogBrowserController controller) => Obx(() {
+    switch (controller.activeTab.value) {
+      case ScriptLogBrowserTab.info:
+        return LogCenterInfoView(
+          controller: controller,
+          scrollController: _scrollController!,
+          horizontalScrollController: _horizontalScrollController!,
+          onScrollNotification: _handleScrollNotification,
+        );
+      case ScriptLogBrowserTab.error:
+        return LogCenterErrorView(
+          controller: controller,
+          listScrollController: _errorListScrollController!,
+          detailScrollController: _errorDetailScrollController!,
+          detailHorizontalScrollController:
+              _errorDetailHorizontalScrollController!,
+        );
+      case ScriptLogBrowserTab.screenshot:
+        return LogCenterScreenshotView(
+          controller: controller,
+          scrollController: _screenshotScrollController!,
+        );
+    }
+  });
 
   void _bindController(String scriptName) {
     final normalized = scriptName.trim();
@@ -219,7 +234,20 @@ class _LogCenterPanelState extends State<LogCenterPanel> {
       _resetErrorDetailViewport(this);
     };
     previousScrollController?.dispose();
+    _applyPendingScreenshotTab(normalized);
     _activateLogCenterControllerAfterFrame(this, controller);
+  }
+
+  /// 面板刚挂载/切换脚本时，消费一次待处理的「打开截图栏」请求。
+  void _applyPendingScreenshotTab(String scriptName) {
+    final pending = ScreenshotTabRequest.instance.scriptName.value;
+    if (pending == null || pending != scriptName) {
+      return;
+    }
+    if (!ScreenshotTabRequest.instance.consume(scriptName)) {
+      return;
+    }
+    _controller?.selectTab(ScriptLogBrowserTab.screenshot);
   }
 
   ScriptLogBrowserController _resolveController(String scriptName) {

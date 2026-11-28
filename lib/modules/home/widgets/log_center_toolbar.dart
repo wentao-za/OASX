@@ -21,7 +21,7 @@ class LogCenterToolbar extends StatelessWidget {
       children: [
         Expanded(child: _leadingControls(context)),
         const SizedBox(width: 8),
-        _trailingControls(),
+        _trailingControls(context),
       ],
     );
   }
@@ -37,8 +37,20 @@ class LogCenterToolbar extends StatelessWidget {
   }
 
   /// Builds action buttons aligned to the right.
-  Widget _trailingControls() {
+  Widget _trailingControls(BuildContext context) {
     return Obx(() {
+      if (controller.activeTab.value == ScriptLogBrowserTab.screenshot) {
+        return Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _screenshotRefreshButton(),
+            _screenshotOpenFolderButton(),
+            _screenshotCleanupButton(context),
+          ],
+        );
+      }
       if (!_shouldShowLogActions()) {
         return const SizedBox.shrink();
       }
@@ -59,6 +71,9 @@ class LogCenterToolbar extends StatelessWidget {
 
   /// Returns whether the current view owns log text actions.
   bool _shouldShowLogActions() {
+    if (controller.activeTab.value == ScriptLogBrowserTab.screenshot) {
+      return false;
+    }
     if (controller.activeTab.value == ScriptLogBrowserTab.info) {
       return true;
     }
@@ -83,6 +98,10 @@ class LogCenterToolbar extends StatelessWidget {
           ButtonSegment(
             value: ScriptLogBrowserTab.error,
             label: Text(I18n.homeLogErrorTab.tr),
+          ),
+          ButtonSegment(
+            value: ScriptLogBrowserTab.screenshot,
+            label: Text(I18n.homeLogScreenshotTab.tr),
           ),
         ],
         selected: {controller.activeTab.value},
@@ -125,6 +144,37 @@ class LogCenterToolbar extends StatelessWidget {
       tooltip: I18n.clearLog.tr,
       onPressed: controller.clearCurrentView,
       icon: const Icon(Icons.delete_outlined),
+    );
+  }
+
+  /// Reloads the screenshot list.
+  Widget _screenshotRefreshButton() {
+    return IconButton(
+      tooltip: I18n.retry.tr,
+      onPressed: controller.screenshotLoading.value
+          ? null
+          : controller.refreshScreenshots,
+      icon: const Icon(Icons.refresh_rounded),
+    );
+  }
+
+  /// Reveals the shared screenshot folder on the OAS machine.
+  Widget _screenshotOpenFolderButton() {
+    return IconButton(
+      tooltip: I18n.homeLogOpenLogFolder.tr,
+      onPressed: controller.openScreenshotDirectory,
+      icon: const Icon(Icons.folder_open_rounded),
+    );
+  }
+
+  /// Opens the retention picker and deletes old screenshots.
+  Widget _screenshotCleanupButton(BuildContext context) {
+    return IconButton(
+      tooltip: I18n.homeScreenshotCleanup.tr,
+      onPressed: controller.screenshotItems.isEmpty
+          ? null
+          : () => _showScreenshotCleanupDialog(context, controller),
+      icon: const Icon(Icons.cleaning_services_outlined),
     );
   }
 

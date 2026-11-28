@@ -66,6 +66,7 @@ class DesktopWorkbench extends StatefulWidget {
     required this.onRefreshScripts,
     required this.onActivateScript,
     required this.onTogglePower,
+    required this.onScreenshot,
     required this.onRenameScript,
     required this.onExportScript,
     required this.onDeleteScript,
@@ -85,6 +86,7 @@ class DesktopWorkbench extends StatefulWidget {
   final VoidCallback onRefreshScripts;
   final Future<void> Function(String) onActivateScript;
   final Future<void> Function(String, bool) onTogglePower;
+  final Future<void> Function(String) onScreenshot;
   final Future<void> Function(String) onRenameScript;
   final Future<void> Function(String) onExportScript;
   final Future<void> Function(String) onDeleteScript;
@@ -491,6 +493,30 @@ class _DesktopWorkbenchState extends State<DesktopWorkbench> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
+                Obx(() {
+                  final inFlight = widget.controller.screenshotInFlight.contains(
+                    script.name,
+                  );
+                  final allowed = script.screenshotAllowed.value;
+                  final reason = script.screenshotReason.value.trim();
+                  return IconButton(
+                    tooltip: allowed
+                        ? I18n.screenshot.tr
+                        : (reason.isEmpty
+                              ? I18n.screenshotUnavailable.tr
+                              : reason),
+                    onPressed: allowed && !inFlight
+                        ? () => widget.onScreenshot(script.name)
+                        : null,
+                    icon: inFlight
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.photo_camera_outlined, size: 18),
+                  );
+                }),
                 IconButton(
                   tooltip: I18n.homeQuickRunAll.tr,
                   onPressed: widget.controller.isBulkQuickScheduling

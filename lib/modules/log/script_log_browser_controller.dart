@@ -31,6 +31,7 @@ part 'script_log_browser_error_render.dart';
 part 'script_log_browser_info.dart';
 part 'script_log_browser_state.dart';
 part 'script_log_browser_stream.dart';
+part 'script_log_browser_screenshots.dart';
 part 'script_log_browser_window.dart';
 
 /// Log window line count used for live-following mode.
@@ -121,6 +122,21 @@ class ScriptLogBrowserController extends GetxController {
 
   /// Whether error list has more pages.
   final errorHasMore = false.obs;
+
+  /// Screenshot files of this instance (newest first).
+  final screenshotItems = <ScriptScreenshotItem>[].obs;
+
+  /// Whether the screenshot list is loading.
+  final screenshotLoading = false.obs;
+
+  /// User-visible screenshot page failure.
+  final screenshotMessage = ''.obs;
+
+  /// Absolute screenshot folder on the OAS machine (empty when unknown).
+  final screenshotRootAbs = ''.obs;
+
+  /// Invalidates in-flight screenshot list requests.
+  int _screenshotRequestId = 0;
 
   /// Last saved viewport offset.
   double savedScrollOffset = 0;
