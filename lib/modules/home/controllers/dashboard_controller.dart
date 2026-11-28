@@ -16,6 +16,7 @@ import 'package:oasx/translation/i18n_content.dart';
 import 'package:oasx/utils/platform_utils.dart';
 import 'package:oasx/utils/time_utils.dart';
 import 'package:oasx/modules/args/index.dart';
+import 'package:oasx/modules/log/screenshot_tab_request.dart';
 import 'package:oasx/modules/server/index.dart';
 
 part 'dashboard_controller_linking.dart';
@@ -23,6 +24,7 @@ part 'dashboard_controller_drag_copy.dart';
 part 'dashboard_controller_layout.dart';
 part 'dashboard_controller_startup.dart';
 part 'dashboard_controller_workspace.dart';
+part 'dashboard_controller_screenshot.dart';
 
 /// Abstracts dashboard persistence so tests can avoid platform storage.
 abstract class HomeDashboardStorage {
@@ -143,6 +145,9 @@ class HomeDashboardController extends GetxController {
   final pendingDragCopyTargets = <String>[].obs;
   final _taskParameterEntrySource = Rxn<HomeTaskParameterEntrySource>();
   final _taskAvailabilityCache = <String, bool>{};
+
+  /// 正在截图的实例名集合（按钮转圈 + 防连点）。
+  final screenshotInFlight = <String>{}.obs;
 
   ScriptService get _scriptService => Get.find<ScriptService>();
 

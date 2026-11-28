@@ -26,6 +26,12 @@ class SettingsController extends GetxController {
   final username = ''.obs;
   final password = ''.obs;
 
+  // OCR 模型规格是后端全机配置（config/deploy.yaml 的 Ocr.OcrModel），
+  // 不随账号变化；这里只做展示与写入，改完需重启 OAS 后端。
+  final ocrModel = 'medium'.obs;
+  final ocrModelLoaded = false.obs;
+  final ocrModelSaving = false.obs;
+
   @override
   void onInit() {
     autoLoginAfterDeploy.value =
@@ -140,6 +146,39 @@ class SettingsController extends GetxController {
       Get.snackbar(I18n.killServerFailure.tr, I18n.killServerFailureMsg.tr);
     }
     return success;
+  }
+
+  Future<void> loadOcrModelSetting() async {
+    try {
+      final data = await ApiClient().getOcrModelSetting();
+      final model = '${data['model'] ?? 'medium'}'.trim().toLowerCase();
+      if (model.isNotEmpty) {
+        ocrModel.value = model;
+      }
+      ocrModelLoaded.value = true;
+    } catch (_) {
+      // 后端未就绪时保持默认展示，不打断设置页。
+      ocrModelLoaded.value = true;
+    }
+  }
+
+  Future<bool> updateOcrModel(String value) async {
+    if (ocrModelSaving.value) {
+      return false;
+    }
+    ocrModelSaving.value = true;
+    try {
+      final success = await ApiClient().setOcrModel(value);
+      if (success) {
+        ocrModel.value = value;
+        Get.snackbar(I18n.ocrModel.tr, I18n.ocrModelUpdated.tr);
+      } else {
+        Get.snackbar(I18n.ocrModel.tr, I18n.ocrModelUpdateFailed.tr);
+      }
+      return success;
+    } finally {
+      ocrModelSaving.value = false;
+    }
   }
 
   Future<void> _resetDashboardAfterKillServer() async {

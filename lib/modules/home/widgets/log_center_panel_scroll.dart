@@ -6,6 +6,9 @@ void _handleLogCenterLineWrapToggle(_LogCenterPanelState state) {
   if (controller == null) {
     return;
   }
+  if (controller.activeTab.value == ScriptLogBrowserTab.screenshot) {
+    return;
+  }
   if (controller.activeTab.value == ScriptLogBrowserTab.error) {
     controller.toggleLineWrap();
     return;
@@ -35,6 +38,10 @@ void _activateLogCenterControllerAfterFrame(
       return;
     }
     if (controller.activeTab.value == ScriptLogBrowserTab.error) {
+      controller.activate();
+      return;
+    }
+    if (controller.activeTab.value == ScriptLogBrowserTab.screenshot) {
       controller.activate();
       return;
     }

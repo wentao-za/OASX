@@ -10,6 +10,9 @@ final Map<String, String> _cn_demon_encounter_config = {
   'best_demon_tsuchigumo_select': '极土蜘蛛',
   'best_demon_gashadokuro_select': '极荒骷髅',
   'best_demon_namazu_select': '极地震鲶',
+  'best_demon_kiryou_utahime_select': '极鬼灵歌姬',
+  'best_demon_oboroguruma_select': '极胧车',
+  'best_demon_nightly_aramitama_select': '极夜荒魂',
   'demon_kiryou_utahime': '鬼灵歌姬',
   'demon_kiryou_utahime_supplementary': '鬼灵歌姬补充',
   'demon_shinkirou': '蜃气楼',
@@ -24,5 +27,7 @@ final Map<String, String> _cn_demon_encounter_config = {
   'best_demon_shinkirou': '极蜃气楼',
   'best_demon_tsuchigumo': '极土蜘蛛',
   'best_demon_gashadokuro': '极荒骷髅',
-  'best_demon_namazu': '极地震鲶'
+  'best_demon_namazu': '极地震鲶',
+  'best_demon_oboroguruma': '极胧车',
+  'best_demon_nightly_aramitama': '极夜荒魂'
 };

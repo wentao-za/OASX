@@ -7,6 +7,9 @@ enum ScriptLogBrowserTab {
 
   /// Error list and detail page.
   error,
+
+  /// Screenshot gallery page (per-instance captures, click to preview).
+  screenshot,
 }
 
 /// Connection state for the live info log stream.

@@ -6,6 +6,7 @@ import 'package:oasx/modules/settings/controllers/settings_controller.dart';
 import 'package:oasx/modules/settings/oas_card_extra.dart';
 import 'package:oasx/modules/settings/widgets/setting_card.dart';
 import 'package:oasx/modules/settings/widgets/setting_item.dart';
+import 'package:oasx/modules/settings/widgets/ocr_model_setting.dart';
 import 'package:oasx/translation/i18n_content.dart';
 import 'package:oasx/utils/platform_utils.dart';
 
@@ -26,6 +27,7 @@ class OasSettingsCard extends StatelessWidget {
           left: Text(I18n.autoRunScript.tr),
           right: const AutoScriptButton(),
         ),
+        buildOcrModelSettingItem(),
         if (PlatformUtils.isDesktop)
           SettingItem(
             left: Text(I18n.setupDeploy.tr),

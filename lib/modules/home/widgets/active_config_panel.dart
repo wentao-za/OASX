@@ -19,6 +19,7 @@ class ActiveConfigPanel extends StatelessWidget {
     required this.onChangeTab,
     required this.onOpenTask,
     required this.onTogglePower,
+    required this.onScreenshot,
     required this.onRenameScript,
     required this.onDeleteScript,
     required this.onSetNextRun,
@@ -39,6 +40,7 @@ class ActiveConfigPanel extends StatelessWidget {
   )
   onOpenTask;
   final Future<void> Function(String scriptName, bool enable) onTogglePower;
+  final Future<void> Function(String scriptName) onScreenshot;
   final Future<void> Function(String scriptName) onRenameScript;
   final Future<void> Function(String scriptName) onDeleteScript;
   final Future<void> Function(String taskName, String nextRun) onSetNextRun;
@@ -84,6 +86,30 @@ class ActiveConfigPanel extends StatelessWidget {
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ),
+                  Obx(() {
+                    final inFlight = controller.screenshotInFlight.contains(
+                      script.name,
+                    );
+                    final allowed = script.screenshotAllowed.value;
+                    final reason = script.screenshotReason.value.trim();
+                    return IconButton(
+                      tooltip: allowed
+                          ? I18n.screenshot.tr
+                          : (reason.isEmpty
+                                ? I18n.screenshotUnavailable.tr
+                                : reason),
+                      onPressed: allowed && !inFlight
+                          ? () => onScreenshot(script.name)
+                          : null,
+                      icon: inFlight
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.photo_camera_outlined, size: 20),
+                    );
+                  }),
                   _BulkQuickScheduleButton(
                     icon: Icons.flash_on_rounded,
                     tooltip: I18n.homeQuickRunAll.tr,

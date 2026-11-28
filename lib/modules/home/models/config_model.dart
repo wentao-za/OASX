@@ -26,19 +26,37 @@ class ScriptModel {
   final pendingTaskList = <TaskItemModel>[].obs;
   final waitingTaskList = <TaskItemModel>[].obs;
 
+  /// 是否允许截图（模拟器实例运行中为 false，桌面客户端模式恒为 true）。
+  ///
+  /// 由后端随 ws 状态下发，前端据此置灰截图按钮。
+  final screenshotAllowed = true.obs;
+
+  /// 不允许截图时的原因，直接作为按钮 tooltip。
+  final screenshotReason = ''.obs;
+
   ScriptModel(this.name);
 
   void update(
       {ScriptState? state,
       TaskItemModel? runningTask,
       List<TaskItemModel>? pendingTaskList,
-      List<TaskItemModel>? waitingTaskList}) {
+      List<TaskItemModel>? waitingTaskList,
+      bool? screenshotAllowed,
+      String? screenshotReason}) {
     if (state != null && this.state.value != state) this.state.value = state;
     if (runningTask != null && this.runningTask.value != runningTask) {
       this.runningTask.value = runningTask;
     }
     if (pendingTaskList != null) this.pendingTaskList.value = pendingTaskList;
     if (waitingTaskList != null) this.waitingTaskList.value = waitingTaskList;
+    if (screenshotAllowed != null &&
+        this.screenshotAllowed.value != screenshotAllowed) {
+      this.screenshotAllowed.value = screenshotAllowed;
+    }
+    if (screenshotReason != null &&
+        this.screenshotReason.value != screenshotReason) {
+      this.screenshotReason.value = screenshotReason;
+    }
   }
 
   Map<String, dynamic> toJson() => {

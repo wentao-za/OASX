@@ -30,6 +30,7 @@ part 'api_client_script.dart';
 part 'api_client_feedback.dart';
 part 'api_client_statistics.dart';
 part 'api_client_logs.dart';
+part 'api_client_screenshot.dart';
 
 class ApiResult<T> {
   ApiResult({this.data, this.error, this.code});
@@ -152,6 +153,23 @@ class ApiClient {
       onError: (msg, code) {},
     );
     return res.isSuccess && res.data == 'success';
+  }
+
+  Future<Map<String, dynamic>> getOcrModelSetting() async {
+    final res = await request(() => get('/home/ocr_model'));
+    if (res.isSuccess && res.data is Map) {
+      return Map<String, dynamic>.from(res.data as Map);
+    }
+    return <String, dynamic>{};
+  }
+
+  Future<bool> setOcrModel(String model) async {
+    final res = await request(
+      () => put('/home/ocr_model', data: {'model': model}),
+    );
+    return res.isSuccess &&
+        res.data is Map &&
+        (res.data as Map)['model'] == model;
   }
 
   Future<bool> notifyTest(String setting, String title, String content) async {
