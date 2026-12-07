@@ -9,7 +9,8 @@ class ScriptScreenshotItem {
     required this.createdAt,
   });
 
-  /// File name: `<script>_YYYYmmdd_HHMMSS_fff.png`.
+  /// File name: `YYYYmmdd_HHMMSS_fff_<script>.png`
+  /// (legacy `<script>_YYYYmmdd_HHMMSS_fff.png` files are still accepted).
   final String name;
 
   /// File size in bytes.
@@ -44,7 +45,7 @@ class ScriptScreenshotCapture {
   /// File name.
   final String name;
 
-  /// Path relative to the OAS root, e.g. `log/screenshot/oas4_....png`.
+  /// Path relative to the OAS root, e.g. `log/screenshot/20261202_111653_111_oas4.png`.
   final String path;
 
   /// Absolute path on the OAS machine (empty when unknown).

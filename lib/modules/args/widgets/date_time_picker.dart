@@ -2,8 +2,12 @@
 
 part of args;
 
-final dateDaysInWeek = List.generate(
-  7,
+/// time_delta 选择器的「天」列表。
+/// 上限 30 天：滚轮长度与分/秒（60 项）同量级，不会过长；
+/// 后端 datadelta_validator 的天数分组是 \d{1,2}（最多 2 位即 99），
+/// 超过 99 会被静默回退成 1 天，故不取更大的值。
+final dateDeltaDays = List.generate(
+  31,
   (index) => index < 10 ? '0$index' : '$index',
 ).toList();
 final dateHours = List.generate(
@@ -19,7 +23,7 @@ final dateSeconds = List.generate(
   (index) => index < 10 ? '0$index' : '$index',
 ).toList();
 
-final dateTimeDelta = [dateDaysInWeek, dateHours, dateMinutes, dateSeconds];
+final dateTimeDelta = [dateDeltaDays, dateHours, dateMinutes, dateSeconds];
 final dateTime = [dateHours, dateMinutes, dateSeconds];
 
 String ensureTimeDeltaString(dynamic value) {
