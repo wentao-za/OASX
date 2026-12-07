@@ -34,6 +34,10 @@ class ScriptModel {
   /// 不允许截图时的原因，直接作为按钮 tooltip。
   final screenshotReason = ''.obs;
 
+  /// 运行平台改动后未重启脚本：后端对比「运行中平台」与「配置平台」得出。
+  /// 为 true 时实例卡片提示「重启脚本后生效」，重启由用户自己操作。
+  final needsRestart = false.obs;
+
   ScriptModel(this.name);
 
   void update(
@@ -42,7 +46,8 @@ class ScriptModel {
       List<TaskItemModel>? pendingTaskList,
       List<TaskItemModel>? waitingTaskList,
       bool? screenshotAllowed,
-      String? screenshotReason}) {
+      String? screenshotReason,
+      bool? needsRestart}) {
     if (state != null && this.state.value != state) this.state.value = state;
     if (runningTask != null && this.runningTask.value != runningTask) {
       this.runningTask.value = runningTask;
@@ -56,6 +61,9 @@ class ScriptModel {
     if (screenshotReason != null &&
         this.screenshotReason.value != screenshotReason) {
       this.screenshotReason.value = screenshotReason;
+    }
+    if (needsRestart != null && this.needsRestart.value != needsRestart) {
+      this.needsRestart.value = needsRestart;
     }
   }
 

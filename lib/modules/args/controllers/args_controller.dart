@@ -12,6 +12,9 @@ class ArgsController extends GetxController {
   static const String schedulerGroup = 'scheduler';
   static const String nextRunArg = 'next_run';
   static const String enableArg = 'enable';
+  // 运行平台组：该字段决定后端下发哪一组设置，保存后需要重拉分组
+  static const String platformGroup = 'platform';
+  static const String platformModeArg = 'platform_mode';
   static final RegExp _dateTimePattern =
       RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$');
   static final RegExp _timePattern = RegExp(r'^\d{2}:\d{2}:\d{2}$');
@@ -94,6 +97,16 @@ class ArgsController extends GetxController {
         .putScriptArg(config, task, group, argument, type, value);
     if (ret && group == schedulerGroup) {
       await Get.find<WebSocketService>().send(config, 'get_schedule');
+    }
+    if (ret &&
+        group == platformGroup &&
+        argument == platformModeArg &&
+        !isDraftMode.value) {
+      // 运行平台决定后端下发哪一组设置（模拟器组 / 桌面组），保存后立即重拉，
+      // 让分组卡片即时增减；草稿模式重拉会清掉未保存的改动，故跳过
+      await loadGroups(config: config, task: task);
+      // 顺带刷新一次状态，让「改了平台但还没重启」的提示立刻出现
+      await Get.find<WebSocketService>().send(config, 'get_state');
     }
     return ret;
   }

@@ -131,6 +131,23 @@ class ActiveConfigPanel extends StatelessWidget {
                     state: controller.scriptStateFor(script),
                     size: 20,
                   ),
+                  // 运行平台改了但脚本没重启：提示用户自己「停 → 起」，不自动重启
+                  Obx(() {
+                    if (!script.needsRestart.value) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: Tooltip(
+                        message: 'platform_needs_restart_help'.tr,
+                        child: Icon(
+                          Icons.restart_alt_rounded,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    );
+                  }),
                   const SizedBox(width: 8),
                   IconButton(
                     tooltip: isRunning ? I18n.stop.tr : I18n.run.tr,

@@ -42,6 +42,11 @@ extension ScriptServiceWsX on ScriptService {
       );
       return;
     }
+    if (data.containsKey('needs_restart')) {
+      // 运行平台改动后未重启脚本：后端对比运行中平台与配置平台得出
+      scriptModelMap[name]!.update(needsRestart: data['needs_restart'] == true);
+      return;
+    }
     if (!data.containsKey('schedule')) {
       return;
     }
